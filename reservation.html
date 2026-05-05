@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Réservation — Casablanca</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#C9973A;--gold2:#E8C068;--dark:#060C14;--navy:#0A1628;--cream:#FAF7F2;--text:#1A1A2E;--muted:#6B7280;--white:#fff}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--text);overflow-x:hidden}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:1.5rem 4rem;display:flex;align-items:center;justify-content:space-between;background:rgba(6,12,20,.96);backdrop-filter:blur(20px);border-bottom:1px solid rgba(201,151,58,.2)}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--white);letter-spacing:3px;text-decoration:none}
+.nav-logo span{color:var(--gold);font-style:italic}
+.nav-links{display:flex;gap:2.5rem;list-style:none}
+.nav-links a{color:rgba(255,255,255,.75);text-decoration:none;font-size:.78rem;letter-spacing:2px;text-transform:uppercase;font-weight:500;transition:color .3s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--gold);transition:width .3s}
+.nav-links a:hover{color:var(--white)}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%}
+.nav-links a.active{color:var(--white)}
+.nav-cta{background:var(--gold);color:var(--dark)!important;padding:.6rem 1.5rem;font-weight:600!important}
+.nav-cta::after{display:none!important}
+
+/* SPLIT LAYOUT */
+.reservation-page{display:grid;grid-template-columns:1fr 1.4fr;min-height:100vh;padding-top:64px}
+
+/* LEFT PANEL — IMAGE */
+.res-left{position:sticky;top:64px;height:calc(100vh - 64px);overflow:hidden}
+.res-left img{width:100%;height:100%;object-fit:cover}
+.res-left-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(6,12,20,.75),rgba(6,12,20,.4))}
+.res-left-content{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:3.5rem}
+.res-eyebrow{color:var(--gold);font-size:.68rem;letter-spacing:4px;text-transform:uppercase;font-weight:600;display:flex;align-items:center;gap:.6rem;margin-bottom:1rem}
+.res-eyebrow::before{content:'';width:24px;height:1px;background:var(--gold)}
+.res-left h2{font-family:'Cormorant Garamond',serif;font-size:3rem;color:var(--white);font-weight:300;line-height:1;margin-bottom:1.5rem}
+.res-left h2 em{color:var(--gold2);font-style:italic;display:block}
+.res-features{display:flex;flex-direction:column;gap:1rem;margin-top:1.5rem}
+.res-feature{display:flex;align-items:center;gap:.8rem;color:rgba(255,255,255,.7);font-size:.82rem}
+.res-feature-icon{width:32px;height:32px;background:rgba(201,151,58,.2);border:1px solid rgba(201,151,58,.4);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}
+.res-rating{display:flex;align-items:center;gap:.8rem;margin-top:2rem;padding-top:2rem;border-top:1px solid rgba(255,255,255,.15)}
+.res-rating .stars{color:var(--gold2);font-size:1rem;letter-spacing:2px}
+.res-rating p{color:rgba(255,255,255,.6);font-size:.78rem;margin-top:.2rem}
+
+/* RIGHT PANEL — FORM */
+.res-right{padding:4rem;background:var(--cream);overflow-y:auto}
+.form-progress{display:flex;gap:0;margin-bottom:3rem}
+.progress-step{flex:1;text-align:center;padding:.8rem .5rem;border-bottom:2px solid #D8E0E8;transition:all .3s;cursor:pointer}
+.progress-step.active{border-bottom-color:var(--gold)}
+.progress-step span{display:block;font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:600;transition:color .3s}
+.progress-step.active span{color:var(--gold)}
+.progress-step .step-num{font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:#D8E0E8;line-height:1;margin-bottom:.2rem;transition:color .3s}
+.progress-step.active .step-num{color:var(--gold)}
+
+.form-section-title{font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:var(--text);margin-bottom:.4rem;font-weight:400}
+.form-section-title em{color:var(--gold);font-style:italic}
+.form-section-sub{color:var(--muted);font-size:.85rem;margin-bottom:2rem;line-height:1.6}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+.form-group{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.5rem}
+
+label{font-size:.72rem;font-weight:700;letter-spacing:1.5px;color:var(--text);text-transform:uppercase}
+label .req{color:var(--gold);margin-left:2px}
+
+input[type="text"],input[type="email"],input[type="date"],input[type="number"],select,textarea{
+  width:100%;padding:.9rem 1.1rem;
+  border:1px solid #E0E8F0;background:var(--white);
+  font-family:'Inter',sans-serif;font-size:.92rem;color:var(--text);
+  outline:none;transition:border-color .25s,box-shadow .25s;
+  -webkit-appearance:none;appearance:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,151,58,.1)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23C9973A' d='M5 6L0 0h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;cursor:pointer;padding-right:2.5rem}
+textarea{resize:vertical;min-height:100px}
+
+/* HÉBERGEMENT CARDS */
+.hebergement-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem}
+.heb-option{position:relative}
+.heb-option input[type="radio"]{position:absolute;opacity:0;width:0;height:0}
+.heb-label{display:block;border:2px solid #E0E8F0;padding:1.5rem 1rem;text-align:center;cursor:pointer;transition:all .25s;background:var(--white)}
+.heb-label:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 8px 24px rgba(201,151,58,.15)}
+.heb-option input:checked + .heb-label{border-color:var(--gold);background:linear-gradient(135deg,rgba(201,151,58,.06),rgba(232,192,104,.04));box-shadow:0 8px 24px rgba(201,151,58,.15)}
+.heb-icon{font-size:2rem;display:block;margin-bottom:.8rem}
+.heb-name{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--text);display:block;margin-bottom:.3rem}
+.heb-desc{font-size:.72rem;color:var(--muted);line-height:1.5}
+.heb-check{width:20px;height:20px;border:2px solid #D8E0E8;border-radius:50%;margin:.8rem auto 0;display:flex;align-items:center;justify-content:center;transition:all .25s}
+.heb-option input:checked + .heb-label .heb-check{border-color:var(--gold);background:var(--gold)}
+.heb-option input:checked + .heb-label .heb-check::after{content:'✓';font-size:.6rem;color:var(--dark);font-weight:900}
+
+/* SUBMIT */
+.form-actions{display:flex;align-items:center;justify-content:space-between;margin-top:2rem;flex-wrap:wrap;gap:1rem}
+.btn-submit{background:var(--dark);color:var(--white);border:none;padding:1.1rem 3rem;font-family:'Inter',sans-serif;font-weight:600;font-size:.82rem;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .3s;display:inline-flex;align-items:center;gap:.6rem}
+.btn-submit:hover{background:var(--gold);color:var(--dark);transform:translateY(-3px);box-shadow:0 15px 40px rgba(201,151,58,.3)}
+.form-secure{display:flex;align-items:center;gap:.5rem;color:var(--muted);font-size:.75rem}
+
+/* SUCCESS */
+.success-overlay{display:none;position:fixed;inset:0;background:rgba(6,12,20,.95);z-index:9999;align-items:center;justify-content:center}
+.success-overlay.show{display:flex}
+.success-box{background:var(--white);padding:4rem;text-align:center;max-width:480px;position:relative}
+.success-icon{font-size:3.5rem;margin-bottom:1.5rem;display:block}
+.success-box h3{font-family:'Cormorant Garamond',serif;font-size:2.2rem;color:var(--text);margin-bottom:1rem}
+.success-box p{color:var(--muted);line-height:1.7;margin-bottom:2rem}
+.btn-gold{background:var(--gold);color:var(--dark);padding:1rem 2.5rem;text-decoration:none;font-weight:700;font-size:.82rem;letter-spacing:2px;text-transform:uppercase;transition:all .3s;display:inline-flex;align-items:center;gap:.6rem;border:none;cursor:pointer}
+.btn-gold:hover{background:var(--gold2);transform:translateY(-2px)}
+
+footer{background:var(--dark);border-top:1px solid rgba(201,151,58,.2);padding:4rem 4rem 2rem;grid-column:span 2}
+.footer-inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:2rem}
+.footer-logo{font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:var(--white);letter-spacing:3px;text-decoration:none}
+.footer-logo span{color:var(--gold);font-style:italic}
+.footer-links{display:flex;gap:2rem;list-style:none}
+.footer-links a{color:rgba(255,255,255,.35);text-decoration:none;font-size:.8rem;transition:color .3s}
+.footer-links a:hover{color:var(--gold)}
+.footer-copy{color:rgba(255,255,255,.2);font-size:.75rem}
+
+@media(max-width:900px){
+  nav{padding:1.2rem 2rem}.nav-links{display:none}
+  .reservation-page{grid-template-columns:1fr}
+  .res-left{display:none}
+  .res-right{padding:2rem}
+  .form-row,.hebergement-grid{grid-template-columns:1fr}
+  footer{grid-column:span 1;padding:2rem}
+  .footer-inner{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Casa<span>blanca</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Accueil</a></li>
+    <li><a href="lieux.html">Lieux</a></li>
+    <li><a href="reservation.html" class="active">Réservation</a></li>
+    <li><a href="contact.html">Contact</a></li>
+    <li><a href="reservation.html" class="nav-cta">Réserver</a></li>
+  </ul>
+</nav>
+
+<div class="reservation-page">
+
+  <!-- LEFT — VISUAL PANEL -->
+  <div class="res-left">
+    <img src="https://images.unsplash.com/photo-1539020140153-e479b8c22e70?w=900&q=85" alt="Casablanca nuit"/>
+    <div class="res-left-overlay"></div>
+    <div class="res-left-content">
+      <p class="res-eyebrow">Votre Voyage</p>
+      <h2>Planifiez votre<em>séjour idéal</em></h2>
+      <div class="res-features">
+        <div class="res-feature">
+          <div class="res-feature-icon">🏛️</div>
+          <span>Guides professionnels certifiés</span>
+        </div>
+        <div class="res-feature">
+          <div class="res-feature-icon">🌊</div>
+          <span>Accès exclusif aux sites premium</span>
+        </div>
+        <div class="res-feature">
+          <div class="res-feature-icon">🍽️</div>
+          <span>Expériences gastronomiques incluses</span>
+        </div>
+        <div class="res-feature">
+          <div class="res-feature-icon">✓</div>
+          <span>Annulation gratuite 48h avant</span>
+        </div>
+      </div>
+      <div class="res-rating">
+        <div>
+          <div class="stars">★★★★★</div>
+          <p>+1200 voyageurs satisfaits</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT — FORM PANEL -->
+  <div class="res-right">
+
+    <!-- PROGRESS -->
+    <div class="form-progress">
+      <div class="progress-step active"><div class="step-num">01</div><span>Identité</span></div>
+      <div class="progress-step active"><div class="step-num">02</div><span>Visite</span></div>
+      <div class="progress-step active"><div class="step-num">03</div><span>Hébergement</span></div>
+      <div class="progress-step"><div class="step-num">04</div><span>Confirmation</span></div>
+    </div>
+
+    <h2 class="form-section-title">Réservez votre <em>aventure</em></h2>
+    <p class="form-section-sub">Remplissez ce formulaire et notre équipe vous contactera sous 24h pour confirmer votre séjour.</p>
+
+    <form id="resForm" novalidate>
+
+      <!-- SECTION 1 -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="nom">Nom complet <span class="req">*</span></label>
+          <input type="text" id="nom" name="nom" placeholder="Imane Megouar" required/>
+        </div>
+        <div class="form-group">
+          <label for="email">Adresse e-mail <span class="req">*</span></label>
+          <input type="email" id="email" name="email" placeholder="imane@email.com" required/>
+        </div>
+      </div>
+
+      <!-- SECTION 2 -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="date">Date d'arrivée <span class="req">*</span></label>
+          <input type="date" id="date" name="date" required/>
+        </div>
+        <div class="form-group">
+          <label for="personnes">Nombre de personnes <span class="req">*</span></label>
+          <input type="number" id="personnes" name="personnes" min="1" max="50" placeholder="2" required/>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="typeVisite">Type de visite <span class="req">*</span></label>
+          <select id="typeVisite" name="typeVisite" required>
+            <option value="">— Choisissez —</option>
+            <option>Visite guidée classique</option>
+            <option>Balade Art Déco</option>
+            <option>Circuit gastronomique</option>
+            <option>Visite culturelle &amp; historique</option>
+            <option>Visite nocturne</option>
+            <option>Excursion familiale</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="ville">Ville de départ <span class="req">*</span></label>
+          <input type="text" id="ville" name="ville" list="villes-list" placeholder="Ex : Rabat" required/>
+          <datalist id="villes-list">
+            <option value="Casablanca">
+            <option value="Rabat">
+            <option value="Marrakech">
+            <option value="Fès">
+            <option value="Tanger">
+            <option value="Agadir">
+            <option value="Oujda">
+            <option value="Meknès">
+            <option value="Tétouan">
+            <option value="El Jadida">
+            <option value="Essaouira">
+            <option value="Ouarzazate">
+          </datalist>
+        </div>
+      </div>
+
+      <!-- SECTION 3 — HÉBERGEMENT -->
+      <div style="margin-bottom:1.5rem">
+        <label style="margin-bottom:1rem;display:block">Choix d'hébergement <span class="req">*</span></label>
+        <div class="hebergement-grid">
+          <div class="heb-option">
+            <input type="radio" id="hotel" name="hebergement" value="hotel"/>
+            <label for="hotel" class="heb-label">
+              <span class="heb-icon">🏨</span>
+              <span class="heb-name">Hôtel</span>
+              <span class="heb-desc">Services, petit-déjeuner &amp; confort optimal</span>
+              <span class="heb-check"></span>
+            </label>
+          </div>
+          <div class="heb-option">
+            <input type="radio" id="appart" name="hebergement" value="appartement"/>
+            <label for="appart" class="heb-label">
+              <span class="heb-icon">🏢</span>
+              <span class="heb-name">Appartement</span>
+              <span class="heb-desc">Indépendance, cuisine &amp; espace privatif</span>
+              <span class="heb-check"></span>
+            </label>
+          </div>
+          <div class="heb-option">
+            <input type="radio" id="maison" name="hebergement" value="maison"/>
+            <label for="maison" class="heb-label">
+              <span class="heb-icon">🏡</span>
+              <span class="heb-name">Maison d'accueil</span>
+              <span class="heb-desc">Authenticité, chaleur humaine &amp; traditions</span>
+              <span class="heb-check"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 4 — MESSAGE -->
+      <div class="form-group">
+        <label for="message">Demandes spéciales</label>
+        <textarea id="message" name="message" placeholder="Allergies, mobilité réduite, langue préférée, centres d'intérêt particuliers..."></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-submit">Envoyer ma réservation ✦</button>
+        <span class="form-secure">🔒 Données sécurisées &amp; confidentielles</span>
+      </div>
+    </form>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <a href="index.html" class="footer-logo">Casa<span>blanca</span></a>
+      <ul class="footer-links">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="lieux.html">Lieux</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      <p class="footer-copy">© 2025 Guide Touristique Casablanca 🇲🇦</p>
+    </div>
+  </footer>
+
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-box">
+    <span class="success-icon">✉️</span>
+    <h3>Réservation envoyée !</h3>
+    <p>Merci pour votre confiance. Notre équipe vous contactera sous <strong>24 heures</strong> pour confirmer votre séjour à Casablanca.</p>
+    <button class="btn-gold" onclick="document.getElementById('successOverlay').classList.remove('show')">Parfait, merci !</button>
+  </div>
+</div>
+
+<script>
+document.getElementById('resForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  document.getElementById('successOverlay').classList.add('show');
+  this.reset();
+});
+</script>
+</body>
+</html>
